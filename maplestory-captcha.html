@@ -703,7 +703,6 @@
                 <input type="text" id="captcha-input" placeholder="Nhập đáp án ở đây..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text">
                 <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 10px;">
                     <button id="btn-submit" style="flex-grow: 1;">✅ Gửi Đáp Án</button>
-                    <button id="btn-hint" class="hidden" style="flex-grow: 1;">💡 Xem Đáp Án (-100)</button>
                 </div>
                 <p id="feedback-message">Sẵn sàng...</p>
                 <button id="btn-review-wrong" type="button">❌ Xem câu đã sai (0)</button>
@@ -729,7 +728,7 @@
     </div>
 
     <div id="version-info">
-        <strong>Phiên bản hiện tại: V2.7.4 (XEM CÂU SAI NGAY TRONG VÁN)</strong> |
+        <strong>Phiên bản hiện tại: V2.7.5 (BỎ NÚT XEM ĐÁP ÁN)</strong> |
         <span id="next-update-time">Lần cập nhật gần nhất: 24/11/2026.</span><br>
         <span style="display:block; margin-top:8px; font-size:0.95em; color:#e8f0ff;">
             Đây là phiên bản vì cộng đồng, hoàn toàn miễn phí. Anh em có thể lấy mã nguồn công khai trên GitHub để phát triển tốt hơn phiên bản hiện tại.
@@ -924,7 +923,6 @@
             const btnExit = document.getElementById('btn-exit');
 
             const btnSubmit = document.getElementById('btn-submit');
-            const btnHint = document.getElementById('btn-hint');
             const captchaImage = document.getElementById('captcha-image');
             const captchaInput = document.getElementById('captcha-input');
             const feedbackMessage = document.getElementById('feedback-message');
@@ -972,7 +970,6 @@
             const SCORE_CORRECT = 100;
             const SCORE_INCORRECT = -200;
             const SCORE_TIMEOUT = -100;
-            const SCORE_HINT = -100;
 
             const ALL_CAPTCHAS_DATA = [
                 { file: '1.gif', answer: '조수블루습격자' }, { file: '2.gif', answer: '이프손잡이' }, { file: '3.gif', answer: '레이벌쳐' },
@@ -1243,7 +1240,6 @@
                 isSubmitting = locked;
                 btnSubmit.disabled = locked;
                 captchaInput.disabled = locked;
-                btnHint.disabled = locked;
             }
 
             function refreshHud() {
@@ -1371,7 +1367,6 @@
             async function handleTimeout() {
                 if (isSubmitting) return;
                 setSubmissionLocked(true);
-                btnHint.classList.add('hidden');
                 consecutiveCorrects = 0;
                 resetStreakEffects();
 
@@ -1422,12 +1417,6 @@
                 captchaInput.value = '';
                 feedbackMessage.textContent = 'Hãy nhập đáp án...';
 
-                if (consecutiveCorrects >= 3) {
-                    btnHint.classList.remove('hidden');
-                } else {
-                    btnHint.classList.add('hidden');
-                }
-
                 questionShownAt = Date.now();
                 refreshHud();
                 setSubmissionLocked(false);
@@ -1465,7 +1454,6 @@
                         captchaImage.src = `${CAPTCHA_IMAGE_PATH}${currentCaptcha.file}`;
                         captchaImage.alt = `Captcha: ${currentCaptcha.file}`;
                         captchaInput.value = '';
-                        btnHint.classList.add('hidden');
                         feedbackMessage.textContent = data.last_event || '⚡ Gõ nhanh & giữ chuỗi để nhận thêm điểm!';
                         questionShownAt = Date.now();
                         setSubmissionLocked(false);
@@ -1506,7 +1494,6 @@
                     } else {
                         consecutiveCorrects = 0;
                         resetStreakEffects();
-                        btnHint.classList.add('hidden');
                         updateScore(SCORE_INCORRECT);
                         recordWrong(currentCaptcha, userAnswer, 'Sai');
                         feedbackMessage.textContent = `❌ SAI RỒI! Đáp án đúng là: "${correctAnswer}" (${SCORE_INCORRECT} điểm)`;
@@ -1544,7 +1531,6 @@
                 } else {
                     consecutiveCorrects = 0;
                     resetStreakEffects();
-                    btnHint.classList.add('hidden');
                     recordWrong(currentCaptcha, userAnswer, 'Sai');
                     sendStat(currentCaptcha.file, false);
 
@@ -1564,16 +1550,6 @@
                     startTimer();
                 }
             }
-
-            btnHint.addEventListener('click', () => {
-                if (isSubmitting || !currentCaptcha || gameMode !== 'solo') return;
-                btnHint.disabled = true;
-                btnHint.classList.add('hidden');
-                updateScore(SCORE_HINT);
-                feedbackMessage.textContent = `💡 Gợi ý đáp án: "${currentCaptcha.answer}" (${SCORE_HINT} điểm)`;
-                captchaInput.value = currentCaptcha.answer;
-                captchaInput.focus();
-            });
 
             btnSubmit.addEventListener('click', handleSubmitAnswer);
             // Ngăn copy / paste / cut vào ô đáp án (bao gồm mobile)
